@@ -1,0 +1,43 @@
+secrets:
+  mysql_root_password:
+    file: .secrets/mysql-root-password
+  mysql_app_password:
+    file: .secrets/mysql-app-password
+services:
+  mysql:
+    image: mysql:lts
+    container_name: mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root_password
+      MYSQL_DATABASE: snippetbox
+      MYSQL_USER: snippetbox
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_app_password
+    ports:
+      - 3306:3306
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --skip-name-resolve
+      - --max-connections=100
+      - --innodb-buffer-pool-size=512M
+      - --innodb-redo-log-capacity=512M
+      - --innodb-flush-method=O_DIRECT
+      - --innodb-flush-log-at-trx-commit=1
+      - --tmp-table-size=64M
+      - --max-heap-table-size=64M
+      - --binlog-expire-logs-seconds=259200
+      - --local-infile=0
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mysqladmin ping -h 127.0.0.1 -uroot -p"$$(cat /run/secrets/mysql_root_password)" --silent
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    secrets:
+      - mysql_root_password
+      - mysql_app_password
+    volumes:
+      - ./.data/mysql:/var/lib/mysql

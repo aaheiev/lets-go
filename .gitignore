@@ -36,9 +36,9 @@ go.work.sum
 # Temporary folders and files
 .tmp
 .temp
+.data
 
 # Secrets
-.env
 .secrets
 
 # macOS
@@ -55,3 +55,6 @@ go.work.sum
 .com.apple.timemachine.donotpresent
 .apdisk
 Icon?
+
+# MySQL data
+.data/
