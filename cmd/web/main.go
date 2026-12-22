@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 
+	"github.com/go-playground/form/v4"
 	"snippetbox.aheiev.nl/internal/models"
 
 	_ "github.com/go-sql-driver/mysql"
@@ -18,13 +19,11 @@ type application struct {
 	infoLog       *log.Logger
 	snippets      *models.SnippetModel
 	templateCache map[string]*template.Template
+	formDecoder   *form.Decoder
 }
 
 func main() {
 	addr := flag.String("addr", ":4000", "HTTP network address")
-	// The password is not hardcoded. Provide the full DSN via the SNIPPETBOX_DSN
-	// environment variable or the -dsn flag, e.g.
-	// snippetbox:<password>@tcp(127.0.0.1:3306)/snippetbox?parseTime=true
 	dsn := flag.String("dsn", os.Getenv("SNIPPETBOX_DSN"), "MySQL data source name")
 	flag.Parse()
 	if *dsn == "" {
@@ -47,11 +46,15 @@ func main() {
 		errorLog.Fatal(err)
 	}
 
+	// Initialize a decoder instance...
+	formDecoder := form.NewDecoder()
+
 	app := &application{
 		errorLog:      errorLog,
 		infoLog:       infoLog,
 		snippets:      &models.SnippetModel{DB: db},
 		templateCache: templateCache,
+		formDecoder:   formDecoder,
 	}
 
 	srv := &http.Server{
